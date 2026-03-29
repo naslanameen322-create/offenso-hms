@@ -1,13 +1,23 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
 
 function PatientDashboard() {
+  const navigate = useNavigate(); // ✅ FIXED (inside component)
+
   const [appointments, setAppointments] = useState([]);
   const [doctors, setDoctors] = useState([]);
 
   const [date, setDate] = useState("");
   const [reason, setReason] = useState("");
   const [doctorId, setDoctorId] = useState("");
+
+  // 🔐 Logout
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    navigate("/");
+  };
 
   // 📄 Fetch appointments
   const fetchAppointments = async () => {
@@ -19,10 +29,10 @@ function PatientDashboard() {
     }
   };
 
-  // 👨‍⚕️ Fetch doctors (temporary workaround)
+  // 👨‍⚕️ Fetch doctors (temporary)
   const fetchDoctors = async () => {
     try {
-      const { data } = await api.get("/admin/doctors"); // we'll fix backend later if needed
+      const { data } = await api.get("/admin/doctors");
       setDoctors(data);
     } catch (error) {
       console.error(error);
@@ -54,10 +64,19 @@ function PatientDashboard() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-green-50 p-6">
-      <h1 className="text-3xl font-bold text-green-700 mb-6">
-        Patient Dashboard
-      </h1>
+    <div className="min-h-screen bg-darkBg p-6">
+  <div className="flex justify-between items-center mb-6">
+    <h1 className="text-3xl font-bold text-primary">
+      Patient Dashboard
+    </h1>
+
+    <button
+      onClick={handleLogout}
+      className="bg-red-500 text-white px-4 py-2 rounded-lg hover:opacity-80"
+    >
+      Logout
+    </button>
+  </div>
 
       {/* 📅 Book Appointment */}
       <div className="bg-white p-6 rounded-xl shadow mb-6">

@@ -1,5 +1,6 @@
 import express from 'express';
 import dotenv from 'dotenv';
+import cors from "cors";
 import logger from './config/logger.js';
 import connectDB from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
@@ -8,9 +9,19 @@ import doctorRoutes from './routes/doctorRoutes.js';
 import appointmentRoutes from './routes/appointmentRoutes.js';
 import labRoutes from './routes/labRoutes.js';
 import pharmacyRoutes from './routes/pharmacyRoutes.js';
+import adminRoutes from "./routes/adminRoutes.js";
+
+
+
 dotenv.config();
 connectDB();
 const app = express();
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    credentials: true,
+  })
+);
 
 app.use(express.json());
 // app.use((req, res, next) => {
@@ -27,6 +38,9 @@ app.use('/api/appointments', appointmentRoutes);
 app.use('/api/doctor', doctorRoutes);
 app.use('/api/lab', labRoutes);
 app.use('/api/pharmacy', pharmacyRoutes);
+app.use("/api/admin", adminRoutes);
+
+
 app.get('/', (req, res) => {
   res.send('HMS API Running...');
 });

@@ -1,8 +1,19 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
+import { useEffect } from "react";
 
 function Login() {
+  useEffect(() => {
+  const user = JSON.parse(localStorage.getItem("user"));
+
+  if (user) {
+    if (user.role === "patient") navigate("/patient");
+    else if (user.role === "doctor") navigate("/doctor");
+    else if (user.role === "lab") navigate("/lab");
+    else if (user.role === "pharmacy") navigate("/pharmacy");
+  }
+}, []);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
@@ -77,6 +88,15 @@ function Login() {
         >
           Login
         </button>
+        <p className="text-center mt-4 text-sm">
+  Don't have an account?{" "}
+  <span
+    className="text-green-600 cursor-pointer"
+    onClick={() => navigate("/signup")}
+  >
+    Sign Up
+  </span>
+</p>
       </form>
     </div>
   );

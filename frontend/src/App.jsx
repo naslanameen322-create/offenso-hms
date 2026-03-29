@@ -1,8 +1,14 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+
 import Login from "./pages/Login";
+import Signup from "./pages/Signup";
+import PatientDashboard from "./pages/PatientDashboard";
+import DoctorDashboard from "./pages/DoctorDashboard";
+import ProtectedRoute from "./routes/ProtectedRoute";
+import LabDashboard from "./pages/LabDashboard";
+import PharmacyDashboard from "./pages/PharmacyDashboard";
 
 // Temporary placeholder pages
-const Patient = () => <h1>Patient Dashboard</h1>;
 const Doctor = () => <h1>Doctor Dashboard</h1>;
 const Lab = () => <h1>Lab Dashboard</h1>;
 const Pharmacy = () => <h1>Pharmacy Dashboard</h1>;
@@ -13,13 +19,69 @@ function App() {
   return (
     <Router>
       <Routes>
+        {/* Auth */}
         <Route path="/" element={<Login />} />
-        <Route path="/patient" element={<Patient />} />
-        <Route path="/doctor" element={<Doctor />} />
-        <Route path="/lab" element={<Lab />} />
-        <Route path="/pharmacy" element={<Pharmacy />} />
-        <Route path="/op" element={<OP />} />
-        <Route path="/admin" element={<Admin />} />
+        <Route path="/signup" element={<Signup />} />
+
+        {/* Patient */}
+        <Route
+          path="/patient"
+          element={
+            <ProtectedRoute role="patient">
+              <PatientDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Doctor */}
+        <Route
+  path="/doctor"
+  element={
+    <ProtectedRoute role="doctor">
+      <DoctorDashboard />
+    </ProtectedRoute>
+  }
+/>
+
+        {/* Lab */}
+       <Route
+  path="/lab"
+  element={
+    <ProtectedRoute role="lab">
+      <LabDashboard />
+    </ProtectedRoute>
+  }
+/>
+
+        {/* Pharmacy */}
+        <Route
+  path="/pharmacy"
+  element={
+    <ProtectedRoute role="pharmacy">
+      <PharmacyDashboard />
+    </ProtectedRoute>
+  }
+/>
+
+        {/* Receptionist (OP) */}
+        <Route
+          path="/op"
+          element={
+            <ProtectedRoute role="op">
+              <OP />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Admin */}
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute role="admin">
+              <Admin />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
     </Router>
   );
