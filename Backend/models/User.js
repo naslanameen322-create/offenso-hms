@@ -34,6 +34,33 @@ const userSchema = new mongoose.Schema(
     uniqueId: {
       type: String,
       unique: true
+    },
+
+    // 🔥 ADD THESE (PATIENT PROFILE)
+
+    phone: {
+      type: String
+    },
+
+    age: {
+      type: Number
+    },
+
+    sex: {
+      type: String,
+      enum: ['male', 'female', 'other']
+    },
+
+    height: {
+      type: Number
+    },
+
+    weight: {
+      type: Number
+    },
+
+    bloodGroup: {
+      type: String
     }
   },
   { timestamps: true }

@@ -11,11 +11,14 @@ import labRoutes from './routes/labRoutes.js';
 import pharmacyRoutes from './routes/pharmacyRoutes.js';
 import adminRoutes from "./routes/adminRoutes.js";
 
-
-
 dotenv.config();
 connectDB();
+
 const app = express();
+
+// ✅ middleware
+app.use(express.json());
+
 app.use(
   cors({
     origin: "http://localhost:5173",
@@ -23,15 +26,20 @@ app.use(
   })
 );
 
-app.use(express.json());
-// app.use((req, res, next) => {
-//   logger.info({
-//     method: req.method,
-//     url: req.url,
-//     body: req.body
-//   });
-//   next();
-// });
+// ✅ debug logger (optional)
+app.use((req, res, next) => {
+  logger.info({
+    method: req.method,
+    url: req.url,
+    body: req.body
+  });
+  next();
+});
+
+// ✅ static files (VERY IMPORTANT for reports)
+app.use("/uploads", express.static("uploads"));
+
+// ✅ routes
 app.use('/api/auth', authRoutes);
 app.use('/api/patient', patientRoutes);
 app.use('/api/appointments', appointmentRoutes);
@@ -40,7 +48,7 @@ app.use('/api/lab', labRoutes);
 app.use('/api/pharmacy', pharmacyRoutes);
 app.use("/api/admin", adminRoutes);
 
-
+// ✅ test route
 app.get('/', (req, res) => {
   res.send('HMS API Running...');
 });

@@ -1,13 +1,19 @@
 import express from 'express';
-import { createAppointment, getMyAppointments } from '../controllers/appointmentController.js';
-import { protect, authorizeRoles } from '../middlewares/authMiddleware.js';
+import {
+  createAppointment,
+  getMyAppointments,
+  createGuestAppointment
+} from '../controllers/appointmentController.js';
+
+import { protect } from '../middlewares/authMiddleware.js'; // ✅ ADD THIS
 
 const router = express.Router();
 
-// 📅 Book appointment (patient only)
-router.post('/', protect, authorizeRoles('patient','op'), createAppointment);
+// 🔐 PROTECTED ROUTES
+router.post('/', protect, createAppointment);     // ✅ FIXED
+router.get('/', protect, getMyAppointments);      // ✅ FIXED
 
-// 📄 Get my appointments
-router.get('/', protect, authorizeRoles('patient'), getMyAppointments);
+// 🌐 PUBLIC ROUTE
+router.post('/guest', createGuestAppointment);
 
 export default router;

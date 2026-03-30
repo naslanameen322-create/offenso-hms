@@ -1,13 +1,22 @@
-import express from 'express';
-import { getDoctorAppointments, addMedicalRecord } from '../controllers/doctorController.js';
-import { protect, authorizeRoles } from '../middlewares/authMiddleware.js';
+// routes/doctorRoutes.js
+
+import express from "express";
+import {
+  createDoctor,
+  getAllDoctors,
+  getDoctorById,
+  getDepartments,
+  getDoctorsByDepartment,
+  deleteDoctor,
+} from "../controllers/doctorController.js";
 
 const router = express.Router();
 
-// 📄 View appointments
-router.get('/appointments', protect, authorizeRoles('doctor'), getDoctorAppointments);
-
-// 🧠 Add medical record
-router.post('/record', protect, authorizeRoles('doctor'), addMedicalRecord);
+router.post("/doctors", createDoctor);
+router.get("/doctors", getDoctorsByDepartment); // with ?department=
+router.get("/doctors/all", getAllDoctors);
+router.get("/doctors/:id", getDoctorById);
+router.get("/departments", getDepartments);
+router.delete("/doctors/:id", deleteDoctor);
 
 export default router;

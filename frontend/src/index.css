@@ -1,5 +1,20 @@
 @import "tailwindcss";
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  background-color: #0f172a;
-  color: #e5e7eb;
+  background-color: #0b0f19;
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(0,255,136,0.08), transparent 40%),
+    radial-gradient(circle at 90% 0%, rgba(0,255,136,0.05), transparent 40%),
+    linear-gradient(rgba(0,255,136,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,136,0.02) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+}
+
+/* optional helper */
+.input {
+  @apply w-full p-3 rounded-lg bg-[#0f172a] border border-gray-700 text-white focus:outline-none focus:border-green-400;
 }

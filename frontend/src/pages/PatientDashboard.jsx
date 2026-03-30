@@ -1,45 +1,104 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
 import api from "../api/axios";
 
 function PatientDashboard() {
-  const navigate = useNavigate(); // ✅ FIXED (inside component)
+  const [activeTab, setActiveTab] = useState("book");
 
   const [appointments, setAppointments] = useState([]);
+  const [reports, setReports] = useState([]);
+
+  const [departments, setDepartments] = useState([]);
   const [doctors, setDoctors] = useState([]);
 
+  const [department, setDepartment] = useState("");
+  const [doctorId, setDoctorId] = useState("");
   const [date, setDate] = useState("");
   const [reason, setReason] = useState("");
-  const [doctorId, setDoctorId] = useState("");
 
-  // 🔐 Logout
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    navigate("/");
-  };
+  const user = JSON.parse(localStorage.getItem("user"));
 
-  // 📄 Fetch appointments
+  const [profile, setProfile] = useState({
+    age: "",
+    sex: "",
+    bloodGroup: "",
+    height: "",
+    weight: "",
+    phone: ""
+  });
+
+  // 🔥 LOAD PROFILE FROM BACKEND
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const { data } = await api.get("/patient/me");
+
+        setProfile({
+          age: data.age || "",
+          sex: data.sex || "",
+          phone: data.phone || "",
+          bloodGroup: data.bloodGroup || "",
+          height: data.height || "",
+          weight: data.weight || ""
+        });
+
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    fetchProfile();
+  }, []);
+
+  useEffect(() => {
+    fetchAppointments();
+    fetchReports();
+    fetchDepartments();
+  }, []);
+
   const fetchAppointments = async () => {
     try {
       const { data } = await api.get("/appointments");
       setAppointments(data);
-    } catch (error) {
-      console.error(error);
+    } catch (err) {
+      console.error(err);
     }
   };
 
-  // 👨‍⚕️ Fetch doctors (temporary)
-  const fetchDoctors = async () => {
+  const fetchReports = async () => {
     try {
-      const { data } = await api.get("/admin/doctors");
-      setDoctors(data);
-    } catch (error) {
-      console.error(error);
+      const { data } = await api.get("/patient/reports");
+      setReports(data);
+    } catch {
+      setReports([]);
     }
   };
 
-  // 📅 Book appointment
+  const fetchDepartments = async () => {
+    try {
+      const { data } = await api.get("/doctor/departments");
+      setDepartments(data);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  useEffect(() => {
+    if (!department) return;
+
+    const fetchDoctors = async () => {
+      try {
+        const { data } = await api.get(
+          `/doctor/doctors?department=${department}`
+        );
+        setDoctors(data);
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    fetchDoctors();
+  }, [department]);
+
   const handleBook = async (e) => {
     e.preventDefault();
 
@@ -50,100 +109,219 @@ function PatientDashboard() {
         reason,
       });
 
-      alert("Appointment booked");
+      alert("Appointment booked ✅");
+
+      setDepartment("");
+      setDoctorId("");
+      setDate("");
+      setReason("");
+
       fetchAppointments();
-    } catch (error) {
-      console.error(error);
-      alert("Error booking appointment");
+      setActiveTab("appointments");
+
+    } catch (err) {
+      console.error(err.response?.data || err);
+      alert(err.response?.data?.message || "Error booking");
     }
   };
 
-  useEffect(() => {
-    fetchAppointments();
-    fetchDoctors();
-  }, []);
+  // 🔥 SAVE PROFILE
+  const handleSaveProfile = async () => {
+    try {
+      await api.put("/patient/me", {
+        height: profile.height,
+        weight: profile.weight,
+        bloodGroup: profile.bloodGroup,
+      });
+
+      alert("Profile updated ✅");
+
+    } catch (err) {
+      console.error(err);
+      alert("Error updating profile");
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-darkBg p-6">
-  <div className="flex justify-between items-center mb-6">
-    <h1 className="text-3xl font-bold text-primary">
-      Patient Dashboard
-    </h1>
+    <div className="min-h-screen bg-[#0b1220] text-white">
+      <div className="flex justify-center">
+        <div className="w-full max-w-5xl px-4 py-6">
 
-    <button
-      onClick={handleLogout}
-      className="bg-red-500 text-white px-4 py-2 rounded-lg hover:opacity-80"
-    >
-      Logout
-    </button>
-  </div>
+          <h1 className="text-3xl font-bold mb-6">
+            Patient <span className="text-green-400">Dashboard</span>
+          </h1>
 
-      {/* 📅 Book Appointment */}
-      <div className="bg-white p-6 rounded-xl shadow mb-6">
-        <h2 className="text-xl font-semibold mb-4">Book Appointment</h2>
-
-        <form onSubmit={handleBook} className="space-y-3">
-          <select
-            className="w-full p-3 border rounded-lg"
-            value={doctorId}
-            onChange={(e) => setDoctorId(e.target.value)}
-            required
-          >
-            <option value="">Select Doctor</option>
-            {doctors.map((doc) => (
-              <option key={doc._id} value={doc._id}>
-                {doc.name}
-              </option>
-            ))}
-          </select>
-
-          <input
-            type="date"
-            className="w-full p-3 border rounded-lg"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            required
-          />
-
-          <input
-            type="text"
-            placeholder="Reason"
-            className="w-full p-3 border rounded-lg"
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-          />
-
-          <button className="bg-green-600 text-white px-4 py-2 rounded-lg">
-            Book
-          </button>
-        </form>
-      </div>
-
-      {/* 📄 Appointments */}
-      <div className="bg-white p-6 rounded-xl shadow">
-        <h2 className="text-xl font-semibold mb-4">My Appointments</h2>
-
-        {appointments.length === 0 ? (
-          <p>No appointments yet</p>
-        ) : (
-          <ul className="space-y-3">
-            {appointments.map((appt) => (
-              <li
-                key={appt._id}
-                className="p-3 border rounded-lg flex justify-between"
+          {/* TABS */}
+          <div className="flex gap-4 mb-8">
+            {["book", "appointments", "reports", "profile"].map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`px-5 py-2 rounded-lg ${
+                  activeTab === tab
+                    ? "bg-green-500 text-black"
+                    : "bg-[#0f172a] border border-gray-700"
+                }`}
               >
-                <span>
-                  Doctor: {appt.doctor?.name || "N/A"} |{" "}
-                  {new Date(appt.date).toLocaleDateString()}
-                </span>
-
-                <span className="text-sm text-gray-600">
-                  {appt.status}
-                </span>
-              </li>
+                {tab}
+              </button>
             ))}
-          </ul>
-        )}
+          </div>
+
+          {/* BOOK */}
+          {activeTab === "book" && (
+            <form onSubmit={handleBook} className="space-y-4 max-w-xl mx-auto">
+
+              <select
+                value={department}
+                onChange={(e) => {
+                  setDepartment(e.target.value);
+                  setDoctorId("");
+                }}
+                className="input"
+              >
+                <option value="">Select Department</option>
+                {departments.map((d, i) => (
+                  <option key={i}>{d}</option>
+                ))}
+              </select>
+
+              <select
+                value={doctorId}
+                onChange={(e) => setDoctorId(e.target.value)}
+                disabled={!department}
+                className="input"
+              >
+                <option>
+                  {department ? "Select Doctor" : "Select Department First"}
+                </option>
+                {doctors.map((doc) => (
+                  <option key={doc._id} value={doc._id}>
+                    {doc.name}
+                  </option>
+                ))}
+              </select>
+
+              <input type="date" className="input"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+              />
+
+              <textarea className="input"
+                placeholder="Symptoms"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
+
+              <button className="bg-green-500 text-black px-4 py-2 rounded w-full">
+                Book Appointment
+              </button>
+            </form>
+          )}
+
+          {/* APPOINTMENTS */}
+          {activeTab === "appointments" && (
+            <div className="space-y-4">
+              {appointments.length === 0 ? (
+                <p className="text-gray-400 text-center">
+                  No appointments yet
+                </p>
+              ) : (
+                appointments.map((appt) => (
+                  <div
+                    key={appt._id}
+                    className="bg-[#0f172a] border border-gray-700 p-4 rounded-xl flex justify-between items-center"
+                  >
+                    <div>
+                      <p className="font-semibold text-white">
+  {appt.doctor
+    ? `${appt.doctor.name} | ${appt.doctor.department}`
+    : "Doctor"}
+</p>
+                      <p className="text-gray-400 text-sm">
+                        {new Date(appt.date).toDateString()}
+                      </p>
+                    </div>
+
+                    <span className="px-3 py-1 rounded text-sm bg-yellow-500 text-black">
+                      {appt.status || "pending"}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+
+          {/* REPORTS */}
+          {activeTab === "reports" && (
+            <div className="text-center text-gray-400">
+              {reports.length === 0 ? "No reports available" : "Reports loaded"}
+            </div>
+          )}
+
+          {/* PROFILE */}
+          {activeTab === "profile" && (
+            <div className="max-w-md mx-auto bg-[#0f172a] p-6 rounded-xl border border-gray-700 space-y-4">
+
+              <h2 className="text-xl font-semibold text-green-400">
+                {user?.name}'s Profile
+              </h2>
+
+              <input value={user?.email} disabled className="input" />
+              <input value={profile.phone} disabled className="input" />
+
+              <div className="grid grid-cols-2 gap-3">
+                <input value={profile.age} disabled className="input" />
+                <input value={profile.sex} disabled className="input" />
+              </div>
+
+              <input
+                placeholder="Height"
+                value={profile.height}
+                onChange={(e) =>
+                  setProfile({ ...profile, height: e.target.value })
+                }
+                className="input"
+              />
+
+              <input
+                placeholder="Weight"
+                value={profile.weight}
+                onChange={(e) =>
+                  setProfile({ ...profile, weight: e.target.value })
+                }
+                className="input"
+              />
+
+              <select
+                value={profile.bloodGroup}
+                onChange={(e) =>
+                  setProfile({ ...profile, bloodGroup: e.target.value })
+                }
+                className="input"
+              >
+                <option value="">Select Blood Group</option>
+                <option>A+</option>
+                <option>A-</option>
+                <option>B+</option>
+                <option>B-</option>
+                <option>AB+</option>
+                <option>AB-</option>
+                <option>O+</option>
+                <option>O-</option>
+              </select>
+
+              <button
+                onClick={handleSaveProfile}
+                className="bg-green-500 text-black px-4 py-2 rounded w-full font-semibold"
+              >
+                Save Changes
+              </button>
+
+            </div>
+          )}
+
+        </div>
       </div>
     </div>
   );

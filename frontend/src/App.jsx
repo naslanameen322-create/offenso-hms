@@ -1,12 +1,15 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
 import Login from "./pages/Login";
+import LoginStaff from "./pages/StaffLogin";
 import Signup from "./pages/Signup";
 import PatientDashboard from "./pages/PatientDashboard";
 import DoctorDashboard from "./pages/DoctorDashboard";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import LabDashboard from "./pages/LabDashboard";
 import PharmacyDashboard from "./pages/PharmacyDashboard";
+import Home from "./pages/Home";
+import Appointment from "./pages/Appointment";
 
 // Temporary placeholder pages
 const Doctor = () => <h1>Doctor Dashboard</h1>;
@@ -20,8 +23,11 @@ function App() {
     <Router>
       <Routes>
         {/* Auth */}
-        <Route path="/" element={<Login />} />
+        <Route path="/" element={<Home />} />
         <Route path="/signup" element={<Signup />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/appointment" element={<Appointment />} />
+        <Route path="/staff-login" element={<LoginStaff />} />
 
         {/* Patient */}
         <Route

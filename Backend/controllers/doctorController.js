@@ -1,52 +1,106 @@
-import Appointment from "../models/Appointment.js";
-import MedicalRecord from "../models/MedicalRecord.js";
-import logger from "../config/logger.js";
+// controllers/doctorController.js
 
-// 📄 Get Doctor Appointments
-export const getDoctorAppointments = async (req, res) => {
+import Doctor from "../models/Doctor.js";
+
+
+// 🟢 CREATE DOCTOR (Admin only)
+export const createDoctor = async (req, res) => {
   try {
-    const appointments = await Appointment.find({
-      doctor: req.user._id,
-    }).populate("patient", "name email");
+    const {
+      name,
+      email,
+      password,
+      department,
+      qualification,
+      experience,
+      bio,
+    } = req.body;
 
-    res.json(appointments);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Server Error" });
+    const doctor = await Doctor.create({
+      name,
+      email,
+      password, // ⚠️ later hash this
+      department,
+      qualification,
+      experience,
+      bio,
+    });
+
+    res.status(201).json(doctor);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-// 🧠 Add Medical Record
-export const addMedicalRecord = async (req, res) => {
+
+// 🔵 GET ALL DOCTORS
+export const getAllDoctors = async (req, res) => {
   try {
-    console.log("BODY:", req.body); // DEBUG
+    const doctors = await Doctor.find().select("-password");
+    res.json(doctors);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
 
-    const { patientId, diagnosis, code, prescription, tests } = req.body;
 
-    if (!patientId) {
-      return res.status(400).json({ message: "Patient required" });
+// 🟣 GET SINGLE DOCTOR
+export const getDoctorById = async (req, res) => {
+  try {
+    const doctor = await Doctor.findById(req.params.id).select("-password");
+
+    if (!doctor) {
+      return res.status(404).json({ message: "Doctor not found" });
     }
 
-    const record = await MedicalRecord.create({
-      patient: patientId,
-      doctor: req.user._id,
-      diagnosis: {
-        name: diagnosis,
-        code,
-      },
-      prescription: prescription || [],
-      tests: tests || [],
-    });
+    res.json(doctor);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
 
-    logger.info({
-      event: "MEDICAL_RECORD_CREATED",
-      doctor: req.user.uniqueId,
-      patient: patientId,
-    });
 
-    res.status(201).json(record);
-  } catch (error) {
-    console.error(error); // IMPORTANT
-    res.status(500).json({ message: error.message });
+// 🟡 GET UNIQUE DEPARTMENTS (IMPORTANT)
+export const getDepartments = async (req, res) => {
+  try {
+    const departments = await Doctor.distinct("department");
+
+    res.json(departments);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+
+// 🔴 GET DOCTORS BY DEPARTMENT (FOR DROPDOWN)
+export const getDoctorsByDepartment = async (req, res) => {
+  try {
+    const { department } = req.query;
+
+    if (!department) {
+      return res.status(400).json({ message: "Department is required" });
+    }
+
+    const doctors = await Doctor.find({ department }).select("name _id");
+
+    res.json(doctors);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+
+// ⚫ DELETE DOCTOR (optional admin feature)
+export const deleteDoctor = async (req, res) => {
+  try {
+    const doctor = await Doctor.findByIdAndDelete(req.params.id);
+
+    if (!doctor) {
+      return res.status(404).json({ message: "Doctor not found" });
+    }
+
+    res.json({ message: "Doctor deleted successfully" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
