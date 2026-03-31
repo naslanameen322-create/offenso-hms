@@ -1,50 +1,41 @@
-import MedicalRecord from '../models/MedicalRecord.js';
-import logger from '../config/logger.js';
+import Appointment from "../models/Appointment.js";
 
-// 💊 Get All Prescriptions
+// 💊 GET ALL PRESCRIPTIONS
 export const getPrescriptions = async (req, res) => {
   try {
-    const records = await MedicalRecord.find()
-      .populate('patient', 'name email')
-      .populate('doctor', 'name email');
+    const prescriptions = await Appointment.find({
+      medicines: { $exists: true, $ne: [] }
+    })
+      .populate("patient", "name")
+      .populate("doctor", "name department");
 
-    logger.info({
-      event: 'PHARMACY_VIEW',
-      user: req.user.uniqueId
-    });
+    res.json(prescriptions);
 
-    res.json(records);
-  } catch (error) {
-    logger.error(error.message);
-    res.status(500).json({ message: 'Server Error' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
   }
 };
 
-// 💊 Mark Medicine as Dispensed
-export const markAsDispensed = async (req, res) => {
+
+// 🔄 MARK AS DISPENSED
+export const markDispensed = async (req, res) => {
   try {
-    const { recordId, medicineIndex } = req.body;
+    const appointment = await Appointment.findById(req.params.id);
 
-    const record = await MedicalRecord.findById(recordId);
-
-    if (!record) {
-      return res.status(404).json({ message: 'Record not found' });
+    if (!appointment) {
+      return res.status(404).json({ message: "Not found" });
     }
 
-    // Mark medicine as dispensed
-    record.prescription[medicineIndex].status = 'dispensed';
+    appointment.medicineStatus = "dispensed";
 
-    await record.save();
+    await appointment.save();
 
-    logger.info({
-      event: 'MEDICINE_DISPENSED',
-      pharmacy: req.user.uniqueId,
-      recordId
+    res.json({
+      message: "Medicines dispensed",
+      appointment
     });
 
-    res.json({ message: 'Medicine dispensed', record });
-  } catch (error) {
-    logger.error(error.message);
-    res.status(500).json({ message: 'Server Error' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
   }
 };

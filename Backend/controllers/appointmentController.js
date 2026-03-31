@@ -15,7 +15,7 @@ export const createAppointment = async (req, res) => {
 
     const appointment = await Appointment.create({
       patient: req.user._id,
-      doctor: doctorId,
+      doctor: doctorId, // ✅ doctor = Doctor._id
       date,
       reason
     });
@@ -35,7 +35,6 @@ export const createAppointment = async (req, res) => {
 };
 
 
-
 // 🔥 GUEST BOOKING (SIGNUP + APPOINTMENT)
 export const createGuestAppointment = async (req, res) => {
   try {
@@ -51,23 +50,18 @@ export const createGuestAppointment = async (req, res) => {
       reason
     } = req.body;
 
-    console.log("REQ BODY:", req.body);
-
-    // ✅ validation
     if (!name || !email || !password || !doctorId || !date) {
       return res.status(400).json({
         message: "Missing required fields"
       });
     }
 
-    // ✅ validate ObjectId properly
     if (!doctorId || doctorId.length !== 24) {
       return res.status(400).json({
         message: "Invalid doctor ID"
       });
     }
 
-    // 🔍 check existing user
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({
@@ -75,10 +69,8 @@ export const createGuestAppointment = async (req, res) => {
       });
     }
 
-    // 🔥 FIX: generate uniqueId
     const uniqueId = `PAT-${Date.now()}`;
 
-    // 👤 create user
     const user = await User.create({
       name,
       email,
@@ -87,10 +79,9 @@ export const createGuestAppointment = async (req, res) => {
       age,
       sex,
       role: "patient",
-      uniqueId // ✅ FIXED HERE
+      uniqueId
     });
 
-    // 📅 create appointment
     const appointment = await Appointment.create({
       patient: user._id,
       doctor: doctorId,
@@ -98,7 +89,6 @@ export const createGuestAppointment = async (req, res) => {
       reason
     });
 
-    // 🔐 JWT TOKEN
     const token = jwt.sign(
       {
         id: user._id,
@@ -128,13 +118,20 @@ export const createGuestAppointment = async (req, res) => {
 };
 
 
-
-// 📄 Get My Appointments
+// 📄 Get My Appointments (🔥 FIXED POPULATE)
 export const getMyAppointments = async (req, res) => {
   try {
     const appointments = await Appointment.find({
       patient: req.user._id
-    }).populate('doctor', 'name department');
+    })
+      .populate({
+        path: "doctor",
+        select: "department",
+        populate: {
+          path: "user",
+          select: "name"
+        }
+      });
 
     logger.info({
       event: 'VIEW_APPOINTMENTS',

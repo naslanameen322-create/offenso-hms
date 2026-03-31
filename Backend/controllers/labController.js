@@ -1,51 +1,66 @@
-import MedicalRecord from '../models/MedicalRecord.js';
-import logger from '../config/logger.js';
+import Appointment from "../models/Appointment.js";
 
-// 🧪 Get Pending Tests
-export const getPendingTests = async (req, res) => {
+// 🧪 GET ALL LAB TEST REQUESTS
+export const getLabTests = async (req, res) => {
   try {
-    const records = await MedicalRecord.find({
-      'tests.status': 'pending'
-    }).populate('patient', 'name email');
+    const tests = await Appointment.find({
+      tests: { $exists: true, $ne: [] }
+    })
+      .populate("patient", "name")
+      .populate("doctor", "name department");
 
-    logger.info({
-      event: 'LAB_VIEW_PENDING',
-      user: req.user.uniqueId
-    });
+    res.json(tests);
 
-    res.json(records);
-  } catch (error) {
-    logger.error(error.message);
-    res.status(500).json({ message: 'Server Error' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
   }
 };
 
-// 📤 Upload Report
-export const uploadReport = async (req, res) => {
+
+// 🔄 UPDATE TEST STATUS
+export const updateTestStatus = async (req, res) => {
   try {
-    const { recordId, testIndex } = req.body;
+    const { status } = req.body;
 
-    const record = await MedicalRecord.findById(recordId);
+    const appointment = await Appointment.findById(req.params.id);
 
-    if (!record) {
-      return res.status(404).json({ message: 'Record not found' });
+    if (!appointment) {
+      return res.status(404).json({ message: "Not found" });
     }
 
-    // Update test
-    record.tests[testIndex].reportUrl = req.file.path;
-    record.tests[testIndex].status = 'completed';
+    appointment.testStatus = status; // pending / in-progress / completed
 
-    await record.save();
+    await appointment.save();
 
-    logger.info({
-      event: 'REPORT_UPLOADED',
-      lab: req.user.uniqueId,
-      recordId
+    res.json(appointment);
+
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+
+// 📤 UPLOAD REPORT (SIMPLE VERSION)
+export const uploadReport = async (req, res) => {
+  try {
+    const appointment = await Appointment.findById(req.params.id);
+
+    if (!appointment) {
+      return res.status(404).json({ message: "Not found" });
+    }
+
+    // 🔥 FILE PATH
+    appointment.reportUrl = req.file.path;
+    appointment.testStatus = "completed";
+
+    await appointment.save();
+
+    res.json({
+      message: "Report uploaded successfully",
+      file: req.file.path
     });
-
-    res.json({ message: 'Report uploaded successfully', record });
-  } catch (error) {
-    logger.error(error.message);
-    res.status(500).json({ message: 'Server Error' });
+ console.log("FILE:", req.file);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
   }
 };

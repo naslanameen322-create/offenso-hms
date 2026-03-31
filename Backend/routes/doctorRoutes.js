@@ -1,5 +1,3 @@
-// routes/doctorRoutes.js
-
 import express from "express";
 import {
   createDoctor,
@@ -8,15 +6,64 @@ import {
   getDepartments,
   getDoctorsByDepartment,
   deleteDoctor,
+  getDoctorAppointments,
+  updateAppointmentStatus,
+  submitReport
 } from "../controllers/doctorController.js";
+
+import { protect, authorizeRoles } from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
 
-router.post("/doctors", createDoctor);
-router.get("/doctors", getDoctorsByDepartment); // with ?department=
-router.get("/doctors/all", getAllDoctors);
-router.get("/doctors/:id", getDoctorById);
+/////////////////////////////////////////////////////
+// 🔥 DOCTOR DASHBOARD ROUTES (PROTECTED)
+/////////////////////////////////////////////////////
+
+// 📅 Get appointments for logged-in doctor
+router.get(
+  "/appointments",
+  protect,
+  authorizeRoles("doctor"),
+  getDoctorAppointments
+);
+
+// ✅ Approve / Reject appointment
+router.put(
+  "/appointments/:id",
+  protect,
+  authorizeRoles("doctor"),
+  updateAppointmentStatus
+);
+
+// 🧾 Submit report
+router.post(
+  "/report/:id",
+  protect,
+  authorizeRoles("doctor"),
+  submitReport
+);
+
+/////////////////////////////////////////////////////
+// 🔓 PUBLIC / ADMIN ROUTES
+/////////////////////////////////////////////////////
+
+// ➕ Create doctor (admin use)
+router.post("/", createDoctor);
+
+// 📄 Get all doctors
+router.get("/", getAllDoctors);
+
+// 🏥 Get all departments
 router.get("/departments", getDepartments);
-router.delete("/doctors/:id", deleteDoctor);
+
+// 👨‍⚕️ Get doctors by department
+router.get("/doctors", getDoctorsByDepartment);
+
+// ❗ IMPORTANT: KEEP THIS LAST
+// 🔍 Get doctor by ID
+router.get("/:id", getDoctorById);
+
+// ❌ Delete doctor
+router.delete("/:id", deleteDoctor);
 
 export default router;

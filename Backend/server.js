@@ -10,6 +10,7 @@ import appointmentRoutes from './routes/appointmentRoutes.js';
 import labRoutes from './routes/labRoutes.js';
 import pharmacyRoutes from './routes/pharmacyRoutes.js';
 import adminRoutes from "./routes/adminRoutes.js";
+import uploadMiddleware from "./middlewares/uploadMiddleware.js";
 
 dotenv.config();
 connectDB();
@@ -47,6 +48,7 @@ app.use('/api/doctor', doctorRoutes);
 app.use('/api/lab', labRoutes);
 app.use('/api/pharmacy', pharmacyRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/uploads", express.static("uploads"));
 
 // ✅ test route
 app.get('/', (req, res) => {

@@ -25,18 +25,12 @@ const userSchema = new mongoose.Schema(
       default: 'patient'
     },
 
-    department: {
-      type: String,
-      enum: ['lab', 'pharmacy', 'op'],
-      default: null
-    },
-
     uniqueId: {
       type: String,
       unique: true
     },
 
-    // 🔥 ADD THESE (PATIENT PROFILE)
+    // 🔥 PATIENT PROFILE FIELDS
 
     phone: {
       type: String

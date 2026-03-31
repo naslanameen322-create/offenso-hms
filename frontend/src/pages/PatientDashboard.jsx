@@ -252,12 +252,72 @@ function PatientDashboard() {
             </div>
           )}
 
-          {/* REPORTS */}
-          {activeTab === "reports" && (
-            <div className="text-center text-gray-400">
-              {reports.length === 0 ? "No reports available" : "Reports loaded"}
-            </div>
-          )}
+          {/* 🔥 REPORTS TAB (FINAL VERSION) */}
+{activeTab === "reports" && (
+  <div className="space-y-4">
+
+    {reports.length === 0 ? (
+      <div className="text-center text-gray-400 mt-10">
+        <p className="text-lg">No reports available</p>
+        <p className="text-sm">Your lab reports will appear here</p>
+      </div>
+    ) : (
+      reports.map((r) => (
+        <div
+          key={r._id}
+          className="bg-[#0f172a] p-5 rounded-xl border border-gray-700 flex justify-between items-center"
+        >
+          {/* LEFT SIDE */}
+          <div>
+            <p className="font-semibold text-lg text-white">
+              {r.tests?.join(", ") || "General Test"}
+            </p>
+
+            <p className="text-gray-400 text-sm">
+              📅 {new Date(r.date).toDateString()}
+            </p>
+
+            <p className="text-gray-400 text-sm mt-1">
+              Status:{" "}
+              <span
+                className={`${
+                  r.testStatus === "completed"
+                    ? "text-green-400"
+                    : r.testStatus === "in-progress"
+                    ? "text-yellow-400"
+                    : "text-gray-400"
+                }`}
+              >
+                {r.testStatus || "pending"}
+              </span>
+            </p>
+          </div>
+
+          {/* RIGHT SIDE */}
+          <div className="flex flex-col items-end gap-2">
+
+            {r.reportUrl ? (
+              <a
+                href={`http://localhost:5000/${r.reportUrl}`}
+                target="_blank"
+                rel="noreferrer"
+                className="bg-green-500 text-black px-4 py-1 rounded-lg text-sm font-semibold hover:scale-105 transition"
+              >
+                View Report
+              </a>
+            ) : (
+              <span className="text-gray-500 text-sm">
+                Not uploaded
+              </span>
+            )}
+
+          </div>
+        </div>
+      ))
+    )}
+
+  </div>
+)}
 
           {/* PROFILE */}
           {activeTab === "profile" && (

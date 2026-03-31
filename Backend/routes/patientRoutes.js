@@ -1,11 +1,12 @@
 import express from "express";
 import { protect } from "../middlewares/authMiddleware.js";
 import User from "../models/User.js";
+import Appointment from "../models/Appointment.js";
 
 const router = express.Router();
 
 
-// 🔥 GET CURRENT USER PROFILE
+// 👤 GET PROFILE
 router.get("/me", protect, async (req, res) => {
   try {
     const user = await User.findById(req.user._id).select("-password");
@@ -17,13 +18,12 @@ router.get("/me", protect, async (req, res) => {
     res.json(user);
 
   } catch (err) {
-    console.error(err);
     res.status(500).json({ message: "Server Error" });
   }
 });
 
 
-// 🔥 UPDATE PROFILE (ONLY EDITABLE FIELDS)
+// ✏️ UPDATE PROFILE
 router.put("/me", protect, async (req, res) => {
   try {
     const { height, weight, bloodGroup } = req.body;
@@ -34,7 +34,6 @@ router.put("/me", protect, async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
-    // ✅ Only allow editable fields
     if (height !== undefined) user.height = height;
     if (weight !== undefined) user.weight = weight;
     if (bloodGroup !== undefined) user.bloodGroup = bloodGroup;
@@ -47,7 +46,22 @@ router.put("/me", protect, async (req, res) => {
     });
 
   } catch (err) {
-    console.error(err);
+    res.status(500).json({ message: "Server Error" });
+  }
+});
+
+
+// 📄 GET REPORTS (🔥 NEW)
+router.get("/reports", protect, async (req, res) => {
+  try {
+    const reports = await Appointment.find({
+      patient: req.user._id,
+      reportUrl: { $exists: true, $ne: null }
+    }).sort({ createdAt: -1 });
+
+    res.json(reports);
+
+  } catch (err) {
     res.status(500).json({ message: "Server Error" });
   }
 });

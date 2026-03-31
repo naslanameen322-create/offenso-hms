@@ -1,14 +1,28 @@
-import express from 'express';
-import { getPendingTests, uploadReport } from '../controllers/labController.js';
-import { protect, authorizeRoles } from '../middlewares/authMiddleware.js';
-import upload from '../middlewares/uploadMiddleware.js';
+import express from "express";
+import {
+  getLabTests,
+  updateTestStatus,
+  uploadReport
+} from "../controllers/labController.js";
+
+import { protect, authorizeRoles } from "../middlewares/authMiddleware.js";
+import upload from "../middlewares/uploadMiddleware.js";
 
 const router = express.Router();
 
-// 🧪 View pending tests
-router.get('/', protect, authorizeRoles('lab'), getPendingTests);
+// 🧪 Get tests
+router.get("/", protect, authorizeRoles("lab"), getLabTests);
 
-// 📤 Upload report
-router.post('/upload', protect, authorizeRoles('lab'), upload.single('file'), uploadReport);
+// 🔄 Update status
+router.put("/:id/status", protect, authorizeRoles("lab"), updateTestStatus);
+
+// 📤 Upload report (ONLY ONE ROUTE)
+router.post(
+  "/:id/report",
+  protect,
+  authorizeRoles("lab"),
+  upload.single("report"), // 🔥 MUST BE HERE
+  uploadReport
+);
 
 export default router;

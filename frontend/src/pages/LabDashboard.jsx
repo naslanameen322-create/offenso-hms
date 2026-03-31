@@ -1,136 +1,153 @@
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import api from "../api/axios";
-import { useNavigate } from "react-router-dom";
 
 function LabDashboard() {
-  const navigate = useNavigate();
-
-  const [records, setRecords] = useState([]);
-  const [selectedRecord, setSelectedRecord] = useState(null);
-  const [testIndex, setTestIndex] = useState(0);
-  const [file, setFile] = useState(null);
-
-  // 🔐 Logout
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    navigate("/");
-  };
-
-  // 📄 Fetch pending tests
-  const fetchTests = async () => {
-    try {
-      const { data } = await api.get("/lab");
-      setRecords(data);
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  // 📤 Upload report
-  const handleUpload = async (e) => {
-    e.preventDefault();
-
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("recordId", selectedRecord._id);
-      formData.append("testIndex", testIndex);
-
-      await api.post("/lab/upload", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
-
-      alert("Report uploaded");
-
-      setFile(null);
-      fetchTests();
-
-    } catch (error) {
-      console.error(error);
-      alert("Upload failed");
-    }
-  };
+  const [tests, setTests] = useState([]);
 
   useEffect(() => {
     fetchTests();
   }, []);
 
+  const fetchTests = async () => {
+    try {
+      const { data } = await api.get("/lab");
+      setTests(data);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const updateStatus = async (id, status) => {
+    try {
+      await api.put(`/lab/${id}/status`, { status });
+      fetchTests();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const uploadReport = async (id) => {
+    const fileInput = document.createElement("input");
+    fileInput.type = "file";
+
+    fileInput.onchange = async () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+
+      const formData = new FormData();
+      formData.append("report", file);
+
+      try {
+        await api.post(`/lab/${id}/report`, formData, {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        });
+
+        alert("Report uploaded ✅");
+        fetchTests();
+      } catch (err) {
+        console.error(err);
+        alert("Upload failed");
+      }
+    };
+
+    fileInput.click();
+  };
+
   return (
-    <div className="min-h-screen bg-green-50 p-6">
-      {/* Header */}
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold text-green-700">
-          Lab Dashboard
-        </h1>
+    <div className="min-h-screen bg-[#0b1220] text-white p-6">
+      <h1 className="text-2xl font-bold mb-6">
+        Lab <span className="text-green-400">Dashboard</span>
+      </h1>
 
-        <button
-          onClick={handleLogout}
-          className="bg-red-500 text-white px-4 py-2 rounded-lg"
-        >
-          Logout
-        </button>
-      </div>
-
-      {/* 🧪 Pending Tests */}
-      <div className="bg-white p-6 rounded-xl shadow mb-6">
-        <h2 className="text-xl font-semibold mb-4">Pending Tests</h2>
-
-        {records.length === 0 ? (
-          <p>No pending tests</p>
+      <div className="space-y-4">
+        {tests.length === 0 ? (
+          <p className="text-gray-400 text-center">No test requests</p>
         ) : (
-          <ul className="space-y-3">
-            {records.map((rec) =>
-              rec.tests.map((test, index) => (
-                test.status === "pending" && (
-                  <li
-                    key={`${rec._id}-${index}`}
-                    className="p-3 border rounded-lg flex justify-between items-center"
+          tests.map((t) => (
+            <div
+              key={t._id}
+              className="bg-[#0f172a] p-5 rounded-xl border border-gray-700 flex justify-between items-center"
+            >
+              {/* LEFT */}
+              <div>
+                <p className="font-semibold text-lg">
+                  {t.patient?.name || "Patient"}
+                </p>
+
+                <p className="text-gray-400 text-sm">
+                  🧪 {t.tests?.join(", ") || "No tests specified"}
+                </p>
+
+                <p className="text-gray-400 text-sm">
+                  📅 {new Date(t.date).toDateString()}
+                </p>
+
+                <p className="text-sm mt-1">
+                  Status:{" "}
+                  <span
+                    className={`${
+                      t.testStatus === "completed"
+                        ? "text-green-400"
+                        : t.testStatus === "in-progress"
+                        ? "text-yellow-400"
+                        : "text-gray-400"
+                    }`}
                   >
-                    <span>
-                      {rec.patient?.name} | {test.testType}
+                    {t.testStatus || "pending"}
+                  </span>
+                </p>
+              </div>
+
+              {/* RIGHT ACTIONS */}
+              <div className="flex flex-col items-end gap-2">
+
+                {/* 🟡 PENDING */}
+                {(!t.testStatus || t.testStatus === "pending") && (
+                  <button
+                    onClick={() => updateStatus(t._id, "in-progress")}
+                    className="bg-yellow-500 px-4 py-1 rounded-md text-black font-semibold"
+                  >
+                    Start
+                  </button>
+                )}
+
+                {/* 🔵 IN PROGRESS */}
+                {t.testStatus === "in-progress" && (
+                  <button
+                    onClick={() => uploadReport(t._id)}
+                    className="bg-green-500 text-black px-4 py-1 rounded-md font-semibold"
+                  >
+                    Upload Report
+                  </button>
+                )}
+
+                {/* ✅ COMPLETED */}
+                {t.testStatus === "completed" && (
+                  <div className="flex flex-col items-end gap-1">
+                    <span className="text-green-400 text-sm font-semibold">
+                      ✔ Report Uploaded
                     </span>
 
-                    <button
-                      onClick={() => {
-                        setSelectedRecord(rec);
-                        setTestIndex(index);
-                      }}
-                      className="bg-green-600 text-white px-3 py-1 rounded"
-                    >
-                      Upload
-                    </button>
-                  </li>
-                )
-              ))
-            )}
-          </ul>
+                    {t.reportUrl && (
+                      <a
+                        href={`http://localhost:5000/${t.reportUrl}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-green-400 text-xs underline"
+                      >
+                        View Report
+                      </a>
+                    )}
+                  </div>
+                )}
+
+              </div>
+            </div>
+          ))
         )}
       </div>
-
-      {/* 📤 Upload Section */}
-      {selectedRecord && (
-        <div className="bg-white p-6 rounded-xl shadow">
-          <h2 className="text-xl font-semibold mb-4">
-            Upload Report
-          </h2>
-
-          <form onSubmit={handleUpload} className="space-y-3">
-            <input
-              type="file"
-              className="w-full"
-              onChange={(e) => setFile(e.target.files[0])}
-              required
-            />
-
-            <button className="bg-green-600 text-white px-4 py-2 rounded-lg">
-              Upload Report
-            </button>
-          </form>
-        </div>
-      )}
     </div>
   );
 }

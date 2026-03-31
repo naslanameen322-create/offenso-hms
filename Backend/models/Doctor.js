@@ -1,18 +1,17 @@
-// models/Doctor.js
 import mongoose from "mongoose";
 
 const doctorSchema = new mongoose.Schema(
   {
+    // 🔗 LINK TO USER (LOGIN SYSTEM)
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+
     name: {
       type: String,
       required: true,
-    },
-    email: String,
-    password: String,
-
-    role: {
-      type: String,
-      default: "doctor",
     },
 
     department: {
@@ -23,11 +22,9 @@ const doctorSchema = new mongoose.Schema(
     qualification: String,
     experience: String,
 
-    bio: {
-      type: String,
-    },
+    bio: String,
 
-    image: String, // optional for frontend later
+    image: String,
   },
   { timestamps: true }
 );

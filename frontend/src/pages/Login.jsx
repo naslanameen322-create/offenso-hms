@@ -44,10 +44,10 @@ function Login() {
         password,
       });
 
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data));
+     localStorage.setItem("token", data.token);
+localStorage.setItem("user", JSON.stringify(data)); // ✅ keep this
 
-      const role = data.role;
+const role = data.role; // ✅ FIX HERE
 
       // 🔥 Role-based redirect
       if (role === "patient") navigate("/patient");

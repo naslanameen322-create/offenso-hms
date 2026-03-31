@@ -1,13 +1,17 @@
-import express from 'express';
-import { getPrescriptions, markAsDispensed } from '../controllers/pharmacyController.js';
-import { protect, authorizeRoles } from '../middlewares/authMiddleware.js';
+import express from "express";
+import {
+  getPrescriptions,
+  markDispensed
+} from "../controllers/pharmacyController.js";
+
+import { protect, authorizeRoles } from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
 
-// 💊 View prescriptions
-router.get('/', protect, authorizeRoles('pharmacy'), getPrescriptions);
+// 💊 get prescriptions
+router.get("/", protect, authorizeRoles("pharmacy"), getPrescriptions);
 
-// 💊 Mark as dispensed
-router.post('/dispense', protect, authorizeRoles('pharmacy'), markAsDispensed);
+// ✅ mark dispensed
+router.put("/:id/dispense", protect, authorizeRoles("pharmacy"), markDispensed);
 
 export default router;
