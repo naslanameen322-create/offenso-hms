@@ -10,6 +10,7 @@ import LabDashboard from "./pages/LabDashboard";
 import PharmacyDashboard from "./pages/PharmacyDashboard";
 import Home from "./pages/Home";
 import Appointment from "./pages/Appointment";
+import AdminDashboard from "./pages/AdminDashboard";  
 
 // Temporary placeholder pages
 const Doctor = () => <h1>Doctor Dashboard</h1>;
@@ -84,7 +85,7 @@ function App() {
           path="/admin"
           element={
             <ProtectedRoute role="admin">
-              <Admin />
+              <AdminDashboard />
             </ProtectedRoute>
           }
         />
