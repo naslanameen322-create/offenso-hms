@@ -44,11 +44,11 @@ function LabDashboard() {
           },
         });
 
-        alert("Report uploaded ✅");
+        // alert("Report uploaded ✅");
         fetchTests();
       } catch (err) {
         console.error(err);
-        alert("Upload failed");
+        // alert("Upload failed");
       }
     };
 

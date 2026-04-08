@@ -41,7 +41,7 @@ function DoctorDashboard() {
     try {
       await api.post(`/doctor/report/${selected._id}`, report);
 
-      alert("Report submitted ✅");
+      // alert("Report submitted ✅");
 
       setSelected(null);
       setReport({
@@ -57,7 +57,7 @@ function DoctorDashboard() {
 
     } catch (err) {
       console.error(err);
-      alert("Error submitting report");
+      // alert("Error submitting report");
     }
   };
 

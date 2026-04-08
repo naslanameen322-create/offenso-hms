@@ -109,7 +109,7 @@ function PatientDashboard() {
         reason,
       });
 
-      alert("Appointment booked ✅");
+      // alert("Appointment booked ✅");
 
       setDepartment("");
       setDoctorId("");
@@ -121,7 +121,7 @@ function PatientDashboard() {
 
     } catch (err) {
       console.error(err.response?.data || err);
-      alert(err.response?.data?.message || "Error booking");
+      // alert(err.response?.data?.message || "Error booking");
     }
   };
 
@@ -134,11 +134,11 @@ function PatientDashboard() {
         bloodGroup: profile.bloodGroup,
       });
 
-      alert("Profile updated ✅");
+      // alert("Profile updated ✅");
 
     } catch (err) {
       console.error(err);
-      alert("Error updating profile");
+      // alert("Error updating profile");
     }
   };
 

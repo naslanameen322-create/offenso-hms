@@ -112,34 +112,34 @@ function Home() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10">
           {[
             {
-              name: "Dr. Sameer Khan",
+              name: "Dr. Ayesha Khan",
               dept: "Cardiologist",
-              img: "https://images.unsplash.com/photo-1537368910025-700350fe46c7",
-            },
-            {
-              name: "Dr. Ayesha Patel",
-              dept: "Neurologist",
               img: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2",
             },
             {
-              name: "Dr. Vikram Gupta",
+              name: "Dr. Rahul Menon",
+              dept: "Neurologist",
+              img: "https://images.unsplash.com/photo-1537368910025-700350fe46c7",
+            },
+            {
+              name: "Dr. Anjali Nair",
               dept: "Orthopedic",
               img: "https://images.unsplash.com/photo-1607746882042-944635dfe10e",
             },
             {
-              name: "Dr. Priya Sharma",
+              name: "Dr. Meera Iyer",
               dept: "Pediatrician",
-              img: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d",
+              img: "https://images.unsplash.com/photo-1594824476967-48c8b964273f",
             },
             {
-              name: "Dr. Anil Mehta",
+              name: "Dr. Vivek Sharma",
               dept: "Dermatologist",
               img: "https://images.unsplash.com/photo-1622253692010-333f2da6031d",
             },
             {
-              name: "Dr. Neha Roy",
-              dept: "Oncologist",
-              img: "https://images.unsplash.com/photo-1594824476967-48c8b964273f",
+              name: "Dr. Arjun Pillai",
+              dept: "General Medicine",
+              img: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d",
             },
           ].map((doc, i) => (
             <motion.div

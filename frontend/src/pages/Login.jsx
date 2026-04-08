@@ -60,7 +60,7 @@ const role = data.role; // ✅ FIX HERE
 
     } catch (error) {
       console.error(error);
-      alert("Invalid credentials");
+      // alert("Invalid credentials");
     }
   };
 

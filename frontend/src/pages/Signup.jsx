@@ -25,7 +25,7 @@ function Signup() {
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data));
 
-      alert("Signup successful");
+      // alert("Signup successful");
 
       // Redirect based on role
       if (data.role === "patient") navigate("/patient");
@@ -38,7 +38,7 @@ function Signup() {
 
     } catch (error) {
       console.error(error.response?.data || error.message);
-      alert(error.response?.data?.message || "Signup failed");
+      // alert(error.response?.data?.message || "Signup failed");
     }
   };
 

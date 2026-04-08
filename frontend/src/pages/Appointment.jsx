@@ -72,7 +72,7 @@ function Appointment() {
 
   } catch (err) {
     console.error(err.response?.data || err);
-    alert(err.response?.data?.message || "Error booking appointment");
+    // alert(err.response?.data?.message || "Error booking appointment");
   }
 };
 
