@@ -1,4 +1,5 @@
 import express from "express";
+
 import {
   createDoctor,
   getAllDoctors,
@@ -6,64 +7,74 @@ import {
   getDepartments,
   getDoctorsByDepartment,
   deleteDoctor,
+
+  // 🔥 NEW FLOW
   getDoctorAppointments,
-  updateAppointmentStatus,
-  submitReport
+  getSingleAppointment,
+  consultPatient
+
 } from "../controllers/doctorController.js";
 
-import { protect, authorizeRoles } from "../middlewares/authMiddleware.js";
+import { protect, authorize } from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
 
 /////////////////////////////////////////////////////
-// 🔥 DOCTOR DASHBOARD ROUTES (PROTECTED)
+// 🔥 DOCTOR DASHBOARD (NEW FLOW)
 /////////////////////////////////////////////////////
 
-// 📅 Get appointments for logged-in doctor
+// 📅 Get all assigned appointments
 router.get(
   "/appointments",
   protect,
-  authorizeRoles("doctor"),
+  authorize("doctor"),
   getDoctorAppointments
 );
 
-// ✅ Approve / Reject appointment
-router.put(
+// 🔍 Get single appointment (for consult page)
+router.get(
   "/appointments/:id",
   protect,
-  authorizeRoles("doctor"),
-  updateAppointmentStatus
+  authorize("doctor"),
+  getSingleAppointment
 );
 
-// 🧾 Submit report
-router.post(
-  "/report/:id",
+// 🩺 CONSULT PATIENT (MAIN FEATURE)
+router.put(
+  "/consult/:id",
   protect,
-  authorizeRoles("doctor"),
-  submitReport
+  authorize("doctor"),
+  consultPatient
 );
 
 /////////////////////////////////////////////////////
-// 🔓 PUBLIC / ADMIN ROUTES
+// 🏥 DOCTOR DATA (USED BY OP)
 /////////////////////////////////////////////////////
-
-// ➕ Create doctor (admin use)
-router.post("/", createDoctor);
 
 // 📄 Get all doctors
 router.get("/", getAllDoctors);
 
-// 🏥 Get all departments
+// 🏥 Get departments
 router.get("/departments", getDepartments);
 
 // 👨‍⚕️ Get doctors by department
-router.get("/doctors", getDoctorsByDepartment);
+router.get("/department", getDoctorsByDepartment);
 
-// ❗ IMPORTANT: KEEP THIS LAST
-// 🔍 Get doctor by ID
-router.get("/:id", getDoctorById);
+/////////////////////////////////////////////////////
+// 🔐 ADMIN
+/////////////////////////////////////////////////////
+
+// ➕ Create doctor
+router.post("/", protect, authorize("admin"), createDoctor);
 
 // ❌ Delete doctor
-router.delete("/:id", deleteDoctor);
+router.delete("/:id", protect, authorize("admin"), deleteDoctor);
+
+/////////////////////////////////////////////////////
+// ❗ KEEP LAST
+/////////////////////////////////////////////////////
+
+// 🔍 Get doctor by ID
+router.get("/:id", getDoctorById);
 
 export default router;

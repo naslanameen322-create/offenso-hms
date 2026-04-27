@@ -3,27 +3,38 @@ import User from '../models/User.js';
 import logger from '../config/logger.js';
 import jwt from "jsonwebtoken";
 
+/* ================================
+   🔑 GENERATE TOKEN
+================================ */
+const generateToken = (id) => {
+  return jwt.sign({ id }, process.env.JWT_SECRET || "secret", {
+    expiresIn: "7d"
+  });
+};
 
-// 📅 Create Appointment (LOGGED-IN USERS)
+/* ================================
+   🔐 GENERATE DEFAULT PASSWORD
+================================ */
+const generatePassword = () => {
+  return Math.random().toString(36).slice(-8);
+};
+
+/* ================================
+   📅 CREATE APPOINTMENT (LOGGED-IN USER)
+================================ */
 export const createAppointment = async (req, res) => {
   try {
-    const { doctorId, date, reason } = req.body;
-
-    if (!doctorId || !date) {
-      return res.status(400).json({ message: 'Missing required fields' });
-    }
+    const { reason } = req.body;
 
     const appointment = await Appointment.create({
       patient: req.user._id,
-      doctor: doctorId, // ✅ doctor = Doctor._id
-      date,
-      reason
+      reason,
+      status: "pending"
     });
 
     logger.info({
       event: 'APPOINTMENT_CREATED',
-      patient: req.user.uniqueId,
-      doctor: doctorId
+      patient: req.user.uniqueId
     });
 
     res.status(201).json(appointment);
@@ -34,47 +45,34 @@ export const createAppointment = async (req, res) => {
   }
 };
 
-
-// 🔥 GUEST BOOKING (SIGNUP + APPOINTMENT)
+/* ================================
+   🔥 GUEST BOOKING
+================================ */
 export const createGuestAppointment = async (req, res) => {
   try {
-    const {
-      name,
-      email,
-      password,
-      phone,
-      age,
-      sex,
-      doctorId,
-      date,
-      reason
-    } = req.body;
+    const { name, email, phone, age, sex, reason } = req.body;
 
-    if (!name || !email || !password || !doctorId || !date) {
+    if (!name || !email) {
       return res.status(400).json({
         message: "Missing required fields"
       });
     }
 
-    if (!doctorId || doctorId.length !== 24) {
-      return res.status(400).json({
-        message: "Invalid doctor ID"
-      });
-    }
-
     const existingUser = await User.findOne({ email });
+
     if (existingUser) {
       return res.status(400).json({
         message: "User already exists. Please login."
       });
     }
 
+    const plainPassword = generatePassword();
     const uniqueId = `PAT-${Date.now()}`;
 
     const user = await User.create({
       name,
       email,
-      password,
+      password: plainPassword,
       phone,
       age,
       sex,
@@ -84,25 +82,19 @@ export const createGuestAppointment = async (req, res) => {
 
     const appointment = await Appointment.create({
       patient: user._id,
-      doctor: doctorId,
-      date,
-      reason
+      reason,
+      status: "pending"
     });
 
-    const token = jwt.sign(
-      {
-        id: user._id,
-        role: user.role
-      },
-      process.env.JWT_SECRET || "secret",
-      { expiresIn: "7d" }
-    );
+    console.log(`
+=========================
+NEW PATIENT CREATED
+Email: ${email}
+Password: ${plainPassword}
+=========================
+`);
 
-    logger.info({
-      event: 'GUEST_APPOINTMENT_CREATED',
-      patient: user.uniqueId,
-      doctor: doctorId
-    });
+    const token = generateToken(user._id);
 
     res.status(201).json({
       message: "Account + Appointment created",
@@ -117,31 +109,137 @@ export const createGuestAppointment = async (req, res) => {
   }
 };
 
-
-// 📄 Get My Appointments (🔥 FIXED POPULATE)
+/* ================================
+   📄 GET MY APPOINTMENTS
+================================ */
 export const getMyAppointments = async (req, res) => {
   try {
     const appointments = await Appointment.find({
       patient: req.user._id
-    })
-      .populate({
-        path: "doctor",
-        select: "department",
-        populate: {
-          path: "user",
-          select: "name"
-        }
-      });
-
-    logger.info({
-      event: 'VIEW_APPOINTMENTS',
-      userId: req.user.uniqueId
+    }).populate({
+      path: "doctor",
+      populate: {
+        path: "user",
+        select: "name"
+      }
     });
+
+    console.log("PATIENT APPOINTMENTS:", appointments);
 
     res.json(appointments);
 
   } catch (error) {
-    logger.error(error.message);
     res.status(500).json({ message: 'Server Error' });
+  }
+};
+
+/* ================================
+   📄 GET SINGLE APPOINTMENT (PATIENT)
+================================ */
+export const getAppointmentById = async (req, res) => {
+  try {
+    const appointment = await Appointment.findOne({
+      _id: req.params.id,
+      patient: req.user._id
+    }).populate({
+      path: "doctor",
+      populate: {
+        path: "user",
+        select: "name"
+      }
+    });
+
+    if (!appointment) {
+      return res.status(404).json({ message: "Appointment not found" });
+    }
+
+    res.json(appointment);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+/* ================================
+   🏥 OP: GET PENDING
+================================ */
+export const getPendingAppointments = async (req, res) => {
+  try {
+    const appointments = await Appointment.find({ status: "pending" })
+      .populate("patient", "name email")
+      .sort({ createdAt: -1 });
+
+    res.json(appointments);
+
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+/* ================================
+   ✅ OP: ACCEPT + ASSIGN
+================================ */
+export const acceptAppointment = async (req, res) => {
+  try {
+    const { doctorId, date, time } = req.body;
+
+    if (!doctorId || !date || !time) {
+      return res.status(400).json({
+        message: "Doctor, date and time are required"
+      });
+    }
+
+    const appointment = await Appointment.findById(req.params.id);
+
+    if (!appointment) {
+      return res.status(404).json({
+        message: "Appointment not found"
+      });
+    }
+
+    // 🔥 FIXED STATUS
+    appointment.status = "confirmed";
+
+    appointment.doctor = doctorId;
+    appointment.date = date;
+    appointment.time = time;
+    appointment.assignedBy = req.user._id;
+
+    await appointment.save();
+
+    res.json({
+      message: "Appointment confirmed",
+      appointment
+    });
+
+  } catch (error) {
+    console.error("ACCEPT ERROR:", error); // 🔥 DEBUG
+    res.status(500).json({ message: error.message });
+  }
+};
+
+/* ================================
+   ❌ OP: REJECT
+================================ */
+export const rejectAppointment = async (req, res) => {
+  try {
+    const appointment = await Appointment.findById(req.params.id);
+
+    if (!appointment) {
+      return res.status(404).json({
+        message: "Appointment not found"
+      });
+    }
+
+    appointment.status = "rejected";
+    appointment.assignedBy = req.user._id;
+
+    await appointment.save();
+
+    res.json({
+      message: "Appointment rejected"
+    });
+
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
 };

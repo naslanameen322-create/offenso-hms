@@ -14,99 +14,84 @@ function Navbar() {
   };
 
   return (
-    <nav className="w-full fixed top-0 left-0 z-50 bg-black/90 backdrop-blur-xl border-b border-green-500/10">
-      <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+    <nav className="w-full fixed top-0 left-0 z-50 bg-[#0b1220]/70 backdrop-blur-2xl border-b border-gray-800/50 transition-all duration-500">
+      <div className="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
 
         {/* 🛡️ LOGO */}
-        <div
-          onClick={() => navigate("/")}
-          className="flex items-center gap-2 cursor-pointer"
+        <Link
+          to="/"
+          className="flex items-center gap-3 group"
         >
-          <div className="w-8 h-8 bg-gradient-to-br from-green-400 to-green-600 rounded-md flex items-center justify-center">
-            <span className="text-black font-bold">🛡️</span>
+          <div className="w-10 h-10 bg-gradient-to-br from-green-400 to-green-600 rounded-2xl flex items-center justify-center shadow-lg shadow-green-500/20 group-hover:scale-110 transition-transform">
+            <span className="text-[#0b1220] text-xl font-black">O</span>
           </div>
 
-          <h1 className="text-white font-semibold text-lg">
-            Offenso <span className="text-green-400">Hospital</span>
+          <h1 className="text-white font-black text-xl tracking-tight">
+            Offenso <span className="text-green-400">Health</span>
           </h1>
-        </div>
+        </Link>
 
         {/* 🌐 NAV LINKS */}
-        {isHome ? (
-          <div className="hidden md:flex items-center gap-8 text-sm">
-            <a href="#home" className="text-gray-300 hover:text-green-400">
-              Home
-            </a>
-            <a href="#doctors" className="text-gray-300 hover:text-green-400">
-              Doctors
-            </a>
-            <a href="#labs" className="text-gray-300 hover:text-green-400">
-              Labs
-            </a>
-
-            <Link
-              to="/appointment"
-              className="text-gray-300 hover:text-green-400"
-            >
-              Appointment
-            </Link>
-          </div>
-        ) : (
-          <div className="hidden md:flex items-center gap-6 text-sm">
-            {token && (
-              <Link
-                to="/patient"
-                className="text-gray-300 hover:text-green-400"
-              >
-                Dashboard
+        <div className="hidden md:flex items-center gap-10">
+          {isHome ? (
+            <>
+              <a href="#home" className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-400 hover:text-green-400 transition-colors">
+                Overview
+              </a>
+              <a href="#doctors" className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-400 hover:text-green-400 transition-colors">
+                Specialists
+              </a>
+              <a href="#labs" className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-400 hover:text-green-400 transition-colors">
+                Laboratories
+              </a>
+            </>
+          ) : (
+            <>
+               <Link to="/" className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-400 hover:text-green-400 transition-colors">
+                Return Home
               </Link>
-            )}
+              {token && (
+                <Link to="/patient/profile" className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-400 hover:text-green-400 transition-colors">
+                  My Profile
+                </Link>
+              )}
+            </>
+          )}
+        </div>
 
-            <Link to="/" className="text-gray-300 hover:text-green-400">
-              Home
-            </Link>
-          </div>
-        )}
-
-        {/* 🔥 RIGHT SIDE */}
-        <div className="flex items-center gap-3">
-
-          {/* If NOT logged in */}
-          {!token && (
+        {/* 🔥 ACTIONS */}
+        <div className="flex items-center gap-6">
+          {!token ? (
             <>
               <Link
                 to="/login"
-                className="text-gray-300 hover:text-green-400 text-sm"
+                className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-400 hover:text-white transition-colors"
               >
-                Login
+                Sign In
               </Link>
 
               <Link
-                to="/appointment"
-                className="bg-gradient-to-r from-green-400 to-green-600 text-black px-4 py-2 rounded-md text-sm font-semibold hover:scale-105 transition"
+                to="/signup"
+                className="bg-green-500 hover:bg-green-600 text-[#0b1220] px-6 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-[0.2em] shadow-lg shadow-green-500/20 transition-all hover:scale-105 active:scale-95"
               >
-                Book Now
+                Join Now
               </Link>
             </>
-          )}
-
-          {/* If logged in */}
-          {token && (
-            <>
-              <Link
+          ) : (
+            <div className="flex items-center gap-4">
+               <Link
                 to="/patient"
-                className="text-gray-300 hover:text-green-400 text-sm"
+                className="bg-[#1e293b] text-gray-200 px-5 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-[0.2em] border border-gray-800 hover:border-gray-700 transition-all"
               >
                 Dashboard
               </Link>
-
               <button
                 onClick={handleLogout}
-                className="bg-red-500 px-3 py-2 rounded-md text-sm text-white"
+                className="text-[11px] font-black uppercase tracking-[0.2em] text-red-400 hover:text-red-300 transition-colors"
               >
-                Logout
+                Sign Out
               </button>
-            </>
+            </div>
           )}
         </div>
       </div>

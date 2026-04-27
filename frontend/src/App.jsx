@@ -1,36 +1,59 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 
 import Login from "./pages/Login";
 import LoginStaff from "./pages/StaffLogin";
 import Signup from "./pages/Signup";
+import Verify from "./pages/Verify";
+
 import PatientDashboard from "./pages/PatientDashboard";
+import Reports from "./pages/Reports";
+import Profile from "./pages/Profile";
+import PatientConsultation from "./pages/PatientConsultation";
+
 import DoctorDashboard from "./pages/DoctorDashboard";
-import ProtectedRoute from "./routes/ProtectedRoute";
 import LabDashboard from "./pages/LabDashboard";
 import PharmacyDashboard from "./pages/PharmacyDashboard";
+import AdminLayout from "./pages/admin/AdminLayout";
+import AdminHome from "./pages/admin/AdminHome";
+import AdminPatients from "./pages/admin/AdminPatients";
+import AdminDoctors from "./pages/admin/AdminDoctors";
+import AdminAppointments from "./pages/admin/AdminAppointments";
+import AdminAnalytics from "./pages/admin/AdminAnalytics";
+
+import ProtectedRoute from "./routes/ProtectedRoute";
 import Home from "./pages/Home";
-import Appointment from "./pages/Appointment";
-import AdminDashboard from "./pages/AdminDashboard";  
-
-// Temporary placeholder pages
-const Doctor = () => <h1>Doctor Dashboard</h1>;
-const Lab = () => <h1>Lab Dashboard</h1>;
-const Pharmacy = () => <h1>Pharmacy Dashboard</h1>;
-const OP = () => <h1>Receptionist Dashboard</h1>;
-const Admin = () => <h1>Admin Dashboard</h1>;
-
+import ChangePassword from "./pages/ChangePassword";
+import Consult from "./pages/Consult";
+import ReceptionDashboard from "./pages/ReceptionDashboard";
 function App() {
   return (
     <Router>
       <Routes>
-        {/* Auth */}
+
+        {/* 🌐 PUBLIC ROUTES */}
         <Route path="/" element={<Home />} />
         <Route path="/signup" element={<Signup />} />
+        <Route path="/verify" element={<Verify />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/appointment" element={<Appointment />} />
         <Route path="/staff-login" element={<LoginStaff />} />
+        <Route
+  path="/doctor/consult/:id"
+  element={
+    <ProtectedRoute role="doctor">
+      <Consult />
+    </ProtectedRoute>
+  }
+/>
+        <Route
+  path="/patient/change-password"
+  element={
+    <ProtectedRoute role="patient">
+      <ChangePassword />
+    </ProtectedRoute>
+  }
+/>
 
-        {/* Patient */}
+        {/* 👤 PATIENT ROUTES */}
         <Route
           path="/patient"
           element={
@@ -40,55 +63,92 @@ function App() {
           }
         />
 
-        {/* Doctor */}
         <Route
-  path="/doctor"
-  element={
-    <ProtectedRoute role="doctor">
-      <DoctorDashboard />
-    </ProtectedRoute>
-  }
-/>
+          path="/patient/appointment/:id"
+          element={
+            <ProtectedRoute role="patient">
+              <PatientConsultation />
+            </ProtectedRoute>
+          }
+        />
 
-        {/* Lab */}
-       <Route
-  path="/lab"
-  element={
-    <ProtectedRoute role="lab">
-      <LabDashboard />
-    </ProtectedRoute>
-  }
-/>
-
-        {/* Pharmacy */}
         <Route
-  path="/pharmacy"
-  element={
-    <ProtectedRoute role="pharmacy">
-      <PharmacyDashboard />
-    </ProtectedRoute>
-  }
-/>
+          path="/patient/reports"
+          element={
+            <ProtectedRoute role="patient">
+              <Reports />
+            </ProtectedRoute>
+          }
+        />
 
-        {/* Receptionist (OP) */}
+        <Route
+          path="/patient/profile"
+          element={
+            <ProtectedRoute role="patient">
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* 👨‍⚕️ DOCTOR */}
+        <Route
+          path="/doctor"
+          element={
+            <ProtectedRoute role="doctor">
+              <DoctorDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* 🧪 LAB */}
+        <Route
+          path="/lab"
+          element={
+            <ProtectedRoute role="lab">
+              <LabDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* 💊 PHARMACY */}
+        <Route
+          path="/pharmacy"
+          element={
+            <ProtectedRoute role="pharmacy">
+              <PharmacyDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* 🏥 OP (RECEPTION) */}
         <Route
           path="/op"
           element={
             <ProtectedRoute role="op">
-              <OP />
+              <ReceptionDashboard />
             </ProtectedRoute>
           }
         />
 
-        {/* Admin */}
+        {/* 🛠️ ADMIN ROUTES (REFACTORED) */}
         <Route
           path="/admin"
           element={
             <ProtectedRoute role="admin">
-              <AdminDashboard />
+              <AdminLayout />
             </ProtectedRoute>
           }
-        />
+        >
+          <Route index element={<AdminHome />} />
+          <Route path="analytics" element={<AdminAnalytics />} />
+          <Route path="patients" element={<AdminPatients />} />
+          <Route path="doctors" element={<AdminDoctors />} />
+          <Route path="appointments" element={<AdminAppointments />} />
+        </Route>
+
+        {/* ❌ FALLBACK */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+
       </Routes>
     </Router>
   );

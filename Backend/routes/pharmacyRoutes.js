@@ -4,14 +4,14 @@ import {
   markDispensed
 } from "../controllers/pharmacyController.js";
 
-import { protect, authorizeRoles } from "../middlewares/authMiddleware.js";
+import { protect, authorize } from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
 
 // 💊 get prescriptions
-router.get("/", protect, authorizeRoles("pharmacy"), getPrescriptions);
+router.get("/", protect, authorize("pharmacy"), getPrescriptions);
 
 // ✅ mark dispensed
-router.put("/:id/dispense", protect, authorizeRoles("pharmacy"), markDispensed);
+router.put("/:id/dispense", protect, authorize("pharmacy"), markDispensed);
 
 export default router;

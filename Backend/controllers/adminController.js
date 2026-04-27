@@ -151,3 +151,62 @@ export const getPharmacyOverview = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
+
+///////////////////////////////////////////////////////////
+// 📈 ANALYTICS & TRENDS
+///////////////////////////////////////////////////////////
+export const getDiseaseTrends = async (req, res) => {
+  try {
+    const trends = await Appointment.aggregate([
+      { $match: { status: "completed" } },
+      {
+        $group: {
+          _id: { code: "$code", diagnosis: "$diagnosis" },
+          count: { $sum: 1 }
+        }
+      },
+      {
+        $project: {
+          _id: 0,
+          code: "$_id.code",
+          diagnosis: "$_id.diagnosis",
+          count: 1
+        }
+      },
+      { $sort: { count: -1 } }
+    ]);
+
+    res.json(trends);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+///////////////////////////////////////////////////////////
+// 🔍 DRILL-DOWN: PATIENTS BY DISEASE
+///////////////////////////////////////////////////////////
+export const getPatientsByDisease = async (req, res) => {
+  try {
+    const { code } = req.query;
+
+    if (!code) {
+      return res.status(400).json({ message: "Medical code is required" });
+    }
+
+    const appointments = await Appointment.find({
+      code: code,
+      status: "completed"
+    })
+      .populate("patient", "name email phone")
+      .populate({
+        path: "doctor",
+        populate: { path: "user", select: "name" }
+      })
+      .sort({ createdAt: -1 });
+
+    res.json(appointments);
+
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};

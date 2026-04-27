@@ -10,43 +10,65 @@ const appointmentSchema = new mongoose.Schema(
 
     doctor: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Doctor', // 🔥 IMPORTANT CHANGE
-      required: true
+      ref: 'Doctor',
+      default: null
     },
 
     date: {
       type: Date,
-      required: true
+      default: null
     },
+
+    time: String,
 
     reason: String,
 
     status: {
       type: String,
-      enum: ['pending', 'confirmed', 'completed', 'rejected'],
+      enum: ['pending', 'confirmed', 'completed', 'rejected'], // 🔥 FIXED
       default: 'pending'
     },
 
-    // 🔥 NEW FIELDS
+    assignedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User'
+    },
+
+    // 🩺 CONSULTATION
     diagnosis: String,
     code: String,
     medicines: [String],
     tests: [String],
     notes: String,
 
-    // 🔥 LAB FIELDS
+    nextVisitDate: {
+      type: Date,
+      default: null
+    },
+
+    consultedAt: Date,
+
+    // 🧪 LAB
     testStatus: {
       type: String,
       enum: ["pending", "in-progress", "completed"],
       default: "pending"
     },
 
-    reportUrl: String,
+    reports: [
+      {
+        url: String,
+        name: String,
+        uploadedAt: { type: Date, default: Date.now }
+      }
+    ],
+
+    // 💊 PHARMACY
     medicineStatus: {
-  type: String,
-  enum: ["pending", "dispensed"],
-  default: "pending"
-},
+      type: String,
+      enum: ["pending", "dispensed"],
+      default: "pending"
+    }
 
   },
   { timestamps: true }

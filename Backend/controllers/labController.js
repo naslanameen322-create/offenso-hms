@@ -49,17 +49,23 @@ export const uploadReport = async (req, res) => {
       return res.status(404).json({ message: "Not found" });
     }
 
-    // 🔥 FILE PATH
-    appointment.reportUrl = req.file.path;
+    // 🔥 PUSH NEW REPORT
+    const newReport = {
+      url: req.file.path,
+      name: req.body.name || "Lab Report",
+      uploadedAt: new Date()
+    };
+
+    appointment.reports.push(newReport);
     appointment.testStatus = "completed";
 
     await appointment.save();
 
     res.json({
       message: "Report uploaded successfully",
-      file: req.file.path
+      report: newReport
     });
- console.log("FILE:", req.file);
+    console.log("FILE UPLOADED:", req.file);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

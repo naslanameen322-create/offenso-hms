@@ -2,7 +2,6 @@ import mongoose from "mongoose";
 
 const doctorSchema = new mongoose.Schema(
   {
-    // 🔗 LINK TO USER (LOGIN SYSTEM)
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -21,10 +20,27 @@ const doctorSchema = new mongoose.Schema(
 
     qualification: String,
     experience: String,
-
     bio: String,
-
     image: String,
+
+    // 🔥 NEW: Availability Status
+    status: {
+      type: String,
+      enum: ["available", "in_surgery", "on_leave"],
+      default: "available",
+    },
+
+    // 🔥 NEW: Current surgery (if any)
+    currentSurgery: {
+      type: String, // e.g. "Appendix Surgery"
+      default: null,
+    },
+
+    // 🔥 OPTIONAL: Leave tracking
+    leaveUntil: {
+      type: Date,
+      default: null,
+    },
   },
   { timestamps: true }
 );

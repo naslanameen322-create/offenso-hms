@@ -8,18 +8,22 @@ import {
   deleteDoctorAdmin,
   getAllAppointmentsAdmin,
   getLabOverview,
-  getPharmacyOverview
+  getPharmacyOverview,
+  getDiseaseTrends,
+  getPatientsByDisease
 } from "../controllers/adminController.js";
 
-import { protect, authorizeRoles } from "../middlewares/authMiddleware.js";
+import { protect, authorize } from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
 
 // 🔐 ALL ADMIN ONLY
-router.use(protect, authorizeRoles("admin"));
+router.use(protect, authorize("admin"));
 
 // 📊 stats
 router.get("/stats", getAdminStats);
+router.get("/analytics", getDiseaseTrends);
+router.get("/patients-by-disease", getPatientsByDisease);
 
 // 👥 users
 router.get("/users", getAllUsers);

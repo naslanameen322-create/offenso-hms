@@ -1,19 +1,13 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
+import DoctorLayout from "../components/layouts/DoctorLayout";
+import { Card, Button, Badge } from "../components/ui";
 
 function DoctorDashboard() {
-  const [activeTab, setActiveTab] = useState("pending");
-
   const [appointments, setAppointments] = useState([]);
-  const [selected, setSelected] = useState(null);
-
-  const [report, setReport] = useState({
-    diagnosis: "",
-    code: "",
-    medicines: "",
-    tests: "",
-    notes: "",
-  });
+  const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchAppointments();
@@ -21,237 +15,91 @@ function DoctorDashboard() {
 
   const fetchAppointments = async () => {
     try {
+      setLoading(true);
       const { data } = await api.get("/doctor/appointments");
       setAppointments(data);
     } catch (err) {
       console.error(err);
+    } finally {
+      setLoading(false);
     }
   };
 
-  const updateStatus = async (id, status) => {
-    try {
-      await api.put(`/doctor/appointments/${id}`, { status });
-      fetchAppointments();
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  const handleSubmitReport = async () => {
-    try {
-      await api.post(`/doctor/report/${selected._id}`, report);
-
-      // alert("Report submitted ✅");
-
-      setSelected(null);
-      setReport({
-        diagnosis: "",
-        code: "",
-        medicines: "",
-        tests: "",
-        notes: "",
-      });
-
-      setActiveTab("pending");
-      fetchAppointments();
-
-    } catch (err) {
-      console.error(err);
-      // alert("Error submitting report");
-    }
-  };
+  const confirmed = appointments.filter(a => a.status === "confirmed");
 
   return (
-    <div className="min-h-screen bg-[#0b1220] text-white">
-      <div className="max-w-6xl mx-auto px-4 py-6">
+    <DoctorLayout>
+      <div className="animate-in fade-in duration-500">
+        
+        <header className="mb-12">
+           <h2 className="text-4xl font-black mb-2">Patient <span className="text-green-400">Queue</span></h2>
+           <p className="text-gray-500 font-medium italic">"Precision in diagnosis, excellence in care."</p>
+        </header>
 
-        <h1 className="text-3xl font-bold mb-6">
-          Doctor <span className="text-green-400">Dashboard</span>
-        </h1>
-
-        {/* 🔥 TABS */}
-        <div className="flex gap-4 mb-8">
-          {["pending", "approved", "consult"].map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-5 py-2 rounded-lg capitalize ${
-                activeTab === tab
-                  ? "bg-green-500 text-black font-semibold"
-                  : "bg-[#0f172a] border border-gray-700 hover:border-green-400"
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
-
-        {/* 🔥 PENDING */}
-        {activeTab === "pending" && (
-          <div className="space-y-4">
-            {appointments.filter((a) => a.status === "pending").length === 0 ? (
-              <p className="text-gray-400 text-center">
-                No pending appointments
-              </p>
-            ) : (
-              appointments
-                .filter((a) => a.status === "pending")
-                .map((appt) => (
-                  <div
-                    key={appt._id}
-                    className="bg-[#0f172a] p-5 rounded-xl border border-gray-700 flex justify-between items-center"
-                  >
-                    <div>
-                      <p className="font-semibold text-lg">
-                        {appt.patient?.name}
-                      </p>
-
-                      <p className="text-gray-400 text-sm">
-                        📅 {new Date(appt.date).toDateString()}
-                      </p>
-
-                      <p className="text-gray-400 text-sm mt-1">
-                        📝 {appt.reason || "No symptoms provided"}
-                      </p>
+        {loading ? (
+          <div className="text-center py-24">
+             <div className="animate-pulse font-black text-gray-500 uppercase tracking-widest flex flex-col items-center gap-4">
+                <div className="w-12 h-12 border-4 border-green-500 border-t-transparent rounded-full animate-spin"></div>
+                Syncing Medical Records...
+             </div>
+          </div>
+        ) : confirmed.length === 0 ? (
+          <Card className="p-20 text-center shadow-2xl">
+             <div className="text-5xl mb-6 opacity-30">🧘‍♂️</div>
+             <p className="text-gray-400 text-xl font-medium mb-2">The queue is currently empty.</p>
+             <p className="text-gray-500 text-sm">New patients assigned by the OP will appear here.</p>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 gap-6">
+            {confirmed.map((appt) => (
+              <Card
+                key={appt._id}
+                className="group border-gray-800/50 hover:border-green-500/30"
+              >
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
+                  <div className="flex-1 flex gap-6">
+                    <div className="w-16 h-16 bg-green-500/10 rounded-3xl flex items-center justify-center text-green-400 text-2xl font-black transition-all group-hover:bg-green-500 group-hover:text-[#0b1220]">
+                      {appt.patient?.name?.charAt(0) || "P"}
                     </div>
+                    <div>
+                        <div className="flex items-center gap-3 mb-2">
+                          <p className="font-black text-2xl tracking-tight text-white">
+                            {appt.patient?.name}
+                          </p>
+                          <Badge variant="info">{appt.time || "Scheduled"}</Badge>
+                        </div>
+                        
+                        <p className="text-gray-400 font-medium max-w-lg line-clamp-1 italic">
+                          "{appt.reason || "General checkup requested."}"
+                        </p>
 
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => updateStatus(appt._id, "confirmed")}
-                        className="bg-green-500 text-black px-4 py-1 rounded-md font-semibold"
-                      >
-                        Approve
-                      </button>
-
-                      <button
-                        onClick={() => updateStatus(appt._id, "rejected")}
-                        className="bg-red-500 px-4 py-1 rounded-md"
-                      >
-                        Reject
-                      </button>
+                        <div className="flex items-center gap-4 mt-4">
+                          <Badge variant="neutral">ID: {appt._id.slice(-6).toUpperCase()}</Badge>
+                          <span className="text-[10px] font-black text-gray-600 uppercase tracking-widest flex items-center gap-2">
+                            <span className="w-1 h-1 bg-gray-700 rounded-full"></span>
+                            {new Date(appt.date).toLocaleDateString()}
+                          </span>
+                        </div>
                     </div>
                   </div>
-                ))
-            )}
-          </div>
-        )}
 
-        {/* 🔥 APPROVED */}
-        {activeTab === "approved" && (
-          <div className="space-y-4">
-            {appointments.filter((a) => a.status === "confirmed").length === 0 ? (
-              <p className="text-gray-400 text-center">
-                No approved appointments
-              </p>
-            ) : (
-              appointments
-                .filter((a) => a.status === "confirmed")
-                .map((appt) => (
-                  <div
-                    key={appt._id}
-                    className="bg-[#0f172a] p-5 rounded-xl border border-gray-700 flex justify-between items-center"
+                  <Button
+                    onClick={() => navigate(`/doctor/consult/${appt._id}`)}
+                    className="w-full md:w-auto px-10 py-4 uppercase tracking-widest text-xs"
+                    icon={<svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z" clipRule="evenodd" /></svg>}
                   >
-                    <div>
-                      <p className="font-semibold text-lg">
-                        {appt.patient?.name}
-                      </p>
-
-                      <p className="text-gray-400 text-sm">
-                        📅 {new Date(appt.date).toDateString()}
-                      </p>
-                    </div>
-
-                    <button
-                      onClick={() => {
-                        setSelected(appt);
-                        setActiveTab("consult");
-                      }}
-                      className="bg-green-500 text-black px-4 py-1 rounded-md font-semibold"
-                    >
-                      Start Consultation
-                    </button>
-                  </div>
-                ))
-            )}
+                    Consult Patient
+                  </Button>
+                </div>
+              </Card>
+            ))}
           </div>
         )}
-
-        {/* 🔥 CONSULT */}
-        {activeTab === "consult" && selected && (
-          <div className="bg-[#0f172a] p-6 rounded-xl border border-gray-700 space-y-5 max-w-2xl mx-auto">
-
-            <h2 className="text-xl font-semibold text-green-400">
-              Consulting: {selected.patient?.name}
-            </h2>
-
-            <div className="text-gray-400 text-sm">
-              📅 {new Date(selected.date).toDateString()}
-            </div>
-
-            <div className="bg-[#0b1220] p-3 rounded-lg border border-gray-700">
-              <p className="text-gray-300">
-                <span className="font-semibold">Symptoms:</span>{" "}
-                {selected.reason || "Not provided"}
-              </p>
-            </div>
-
-            <input
-              placeholder="Diagnosis"
-              value={report.diagnosis}
-              onChange={(e) =>
-                setReport({ ...report, diagnosis: e.target.value })
-              }
-              className="input"
-            />
-
-            <input
-              placeholder="ICD Code"
-              value={report.code}
-              onChange={(e) =>
-                setReport({ ...report, code: e.target.value })
-              }
-              className="input"
-            />
-
-            <textarea
-              placeholder="Medicines (comma separated)"
-              value={report.medicines}
-              onChange={(e) =>
-                setReport({ ...report, medicines: e.target.value })
-              }
-              className="input"
-            />
-
-            <textarea
-              placeholder="Lab Tests Required"
-              value={report.tests}
-              onChange={(e) =>
-                setReport({ ...report, tests: e.target.value })
-              }
-              className="input"
-            />
-
-            <textarea
-              placeholder="Additional Notes"
-              value={report.notes}
-              onChange={(e) =>
-                setReport({ ...report, notes: e.target.value })
-              }
-              className="input"
-            />
-
-            <button
-              onClick={handleSubmitReport}
-              className="bg-green-500 text-black px-4 py-2 rounded w-full font-semibold"
-            >
-              Submit Consultation
-            </button>
-          </div>
-        )}
-
       </div>
-    </div>
+    </DoctorLayout>
   );
 }
+
+
 
 export default DoctorDashboard;
